@@ -1,1145 +1,359 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TopTrend Giá Tốt - So giá thông minh, Chốt link món hời</title>
-    <!-- Tải Tailwind CSS qua CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font chữ Inter chuẩn hiện đại & dễ đọc trên di động -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons cho biểu tượng sắc nét -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#FFF4F1',
-                            100: '#FFE6DF',
-                            500: '#EE4D2D', // Cam san hô Shopee/Affiliate năng động
-                            600: '#D93818',
-                            700: '#B52B0F',
-                        },
-                        deal: {
-                            50: '#ECFDF5',
-                            100: '#D1FAE5',
-                            500: '#10B981', // Xanh ngọc chỉ báo NÊN MUA / RẺ NHẤT
-                            600: '#059669',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Ẩn thanh cuộn ngang cho danh sách bộ lọc & voucher trên mobile nhưng vẫn vuốt mượt */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Hiệu ứng viền đứt nét cho thẻ voucher */
-        .voucher-ticket {
-            background-image: radial-gradient(circle at 0 50%, transparent 6px, #ffffff 6.5px), radial-gradient(circle at 100% 50%, transparent 6px, #ffffff 6.5px);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopTrend Giá Tốt - So giá thông minh, Chốt link món hời</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+  </style>
 </head>
-<body class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-brand-500 selection:text-white pb-16">
+<body class="antialiased">
 
-    <!-- Thông báo Toast (Thay thế hoàn toàn alert) -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
-
-    <!-- 1. HEADER & HERO SECTION -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <!-- Logo & Thương hiệu -->
-            <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-orange-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
-                    <i data-lucide="flame" class="w-6 h-6 fill-current"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold text-lg tracking-tight text-slate-900">TopTrend</span>
-                        <span class="font-extrabold text-lg tracking-tight text-brand-500">Giá Tốt</span>
-                    </div>
-                    <p class="text-[11px] font-medium text-slate-500 leading-none">So giá thông minh - Chốt link món hời</p>
-                </div>
-            </a>
-
-            <!-- Nút trạng thái cập nhật & Nút đi tới Kho Voucher -->
-            <div class="flex items-center gap-2">
-                <a href="#voucher-box" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 text-brand-600 font-semibold text-xs hover:bg-brand-100 transition-colors">
-                    <i data-lucide="ticket" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Lấy Mã Hôm Nay</span>
-                    <span class="sm:hidden">Mã Sale</span>
-                </a>
-            </div>
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white font-bold shadow-sm">
+          🔥
         </div>
-    </header>
-
-    <!-- Hero Banner Sự Kiện & Tìm Kiếm -->
-    <section class="bg-gradient-to-b from-white to-[#F8FAFC] pt-5 pb-4 border-b border-slate-200/60">
-        <div class="max-w-5xl mx-auto px-4">
-            <!-- Badge Sự Kiện -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-sm">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
-                    </span>
-                    BẢN TIN BLACK FRIDAY 2026 - CẬP NHẬT 8H SÁNG
-                </div>
-                <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-deal-500"></i>
-                    Đã lọc ảo giá & kiểm duyệt Mall
-                </span>
-            </div>
-
-            <!-- Tiêu đề chính -->
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
-                Top 5 Deal Chạm Đáy Hôm Nay <span class="text-brand-500">(27/11)</span>
-            </h1>
-            <p class="text-sm text-slate-600 mb-4 max-w-2xl">
-                So sánh giá thực tế trên Shopee, Lazada, TikTok Shop & Đại lý chính hãng. Copy mã giảm giá trước khi bấm chốt đơn để hưởng ưu đãi sâu nhất.
-            </p>
-
-            <!-- Thanh tìm kiếm & Bộ lọc ngành hàng -->
-            <div class="flex flex-col sm:flex-row gap-3">
-                <div class="relative flex-1">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        oninput="handleSearch(this.value)"
-                        placeholder="Tìm tên sản phẩm, thương hiệu (Xiaomi, Pisen, La Roche-Posay...)" 
-                        class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 shadow-sm transition-all"
-                    >
-                    <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                        <i data-lucide="x-circle" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Danh mục lọc nhanh (Mobile horizontal scroll) -->
-            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3.5 pb-1">
-                <!-- Các nút lọc được render động bằng JS -->
-            </div>
+        <div>
+          <div class="font-extrabold text-lg tracking-tight leading-none">
+            TopTrend <span class="text-orange-600">Giá Tốt</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">So giá thông minh - Chốt link món hời</p>
         </div>
+      </div>
+      <a href="#voucher-box" class="px-3.5 py-2 rounded-full bg-orange-50 text-orange-600 hover:bg-orange-100 text-xs font-semibold border border-orange-200 transition">
+        🎟️ Lấy Mã Hôm Nay
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <!-- Hero -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-semibold tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          BẢN TIN SĂN DEAL · ĐỒNG BỘ TỰ ĐỘNG
+        </span>
+        <span id="sync-status" class="text-xs font-medium text-emerald-600">
+          ⏳ Đang đồng bộ dữ liệu mới nhất...
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+        Top Deal Chạm Đáy Hôm Nay
+      </h1>
+      <p class="text-sm text-slate-600 max-w-2xl">
+        So sánh giá thực tế trên Shopee, Lazada, TikTok Shop & Đại lý chính hãng. Copy mã giảm giá trước khi bấm chốt đơn để hưởng ưu đãi sâu nhất.
+      </p>
+
+      <!-- Search & Filter -->
+      <div class="pt-2 space-y-3">
+        <input id="search-input" type="text" placeholder="🔍 Tìm tên sản phẩm, thương hiệu..."
+          class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        <div id="category-filters" class="flex flex-wrap gap-2">
+          <button data-cat="all" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white">Tất cả</button>
+          <button data-cat="bottom" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200">📉 Giá chạm đáy</button>
+          <button data-cat="gia-dung" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200">🏠 Gia dụng</button>
+          <button data-cat="cong-nghe" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200">📱 Công nghệ</button>
+          <button data-cat="lam-dep" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200">✨ Làm đẹp</button>
+          <button data-cat="tieu-dung" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200">🛒 Tiêu dùng</button>
+        </div>
+      </div>
     </section>
 
-    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-7">
-
-        <!-- 2. HỘP MÃ GIẢM GIÁ GỢI Ý & KHUNG GIỜ SĂN SALE (Tối ưu chuyển đổi trọng tâm) -->
-        <section id="voucher-box" class="bg-white rounded-2xl border border-orange-200/80 shadow-sm overflow-hidden">
-            <!-- Thanh Header Đếm Ngược -->
-            <div class="bg-gradient-to-r from-brand-500 via-orange-500 to-amber-500 px-4 py-3 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="flex items-center gap-2">
-                    <div class="p-1.5 bg-white/20 rounded-lg backdrop-blur-sm">
-                        <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-sm sm:text-base leading-tight">Kho Mã Giảm Giá & Khung Giờ Back Lượt</h2>
-                        <p class="text-[11px] text-white/90">Bước 1: Copy mã bên dưới → Bước 2: Bấm chốt deal để áp tự động</p>
-                    </div>
-                </div>
-
-                <!-- Đồng hồ đếm ngược thời gian thực -->
-                <div class="flex items-center justify-between sm:justify-end gap-2 bg-black/20 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                    <span class="text-xs font-medium text-white/95" id="next-slot-label">Tung mã tiếp sau:</span>
-                    <div class="flex items-center gap-1 font-mono font-bold text-sm" id="countdown-timer">
-                        <span class="bg-white text-brand-600 px-1.5 py-0.5 rounded" id="cd-hours">00</span>:
-                        <span class="bg-white text-brand-600 px-1.5 py-0.5 rounded" id="cd-minutes">00</span>:
-                        <span class="bg-white text-brand-600 px-1.5 py-0.5 rounded" id="cd-seconds">00</span>
-                    </div>
-                    <button onclick="toggleScheduleDrawer()" class="ml-1 p-1 hover:bg-white/20 rounded-lg transition-colors" title="Xem lịch khung giờ">
-                        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Bảng lịch khung giờ săn sale (Ẩn/Hiện khi bấm nút) -->
-            <div id="schedule-drawer" class="hidden bg-orange-50/70 border-b border-orange-100 px-4 py-3">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Các mốc giờ tung mã Black Friday hôm nay:</span>
-                    <button onclick="toggleScheduleDrawer()" class="text-xs text-slate-500 hover:text-slate-800">Đóng</button>
-                </div>
-                <div class="grid grid-cols-5 gap-2 text-center" id="time-slots-grid">
-                    <!-- Render động các mốc 0h - 9h - 12h - 18h - 21h -->
-                </div>
-            </div>
-
-            <!-- Danh sách Thẻ Voucher 1 Chạm -->
-            <div class="p-4 bg-slate-50/50">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="voucher-list">
-                    <!-- Render động các voucher bằng JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. DANH SÁCH TOP 5 SẢN PHẨM TIÊU BIỂU HÔM NAY -->
-        <section>
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <span class="w-1.5 h-6 bg-brand-500 rounded-full"></span>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Bảng Xếp Hạng Deal Đáng Mua</h2>
-                </div>
-                <span id="product-count" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200/70 text-slate-700">
-                    Hiển thị 5/5 sản phẩm
-                </span>
-            </div>
-
-            <!-- Lưới sản phẩm -->
-            <div id="products-container" class="space-y-4">
-                <!-- Render động từng card sản phẩm -->
-            </div>
-
-            <!-- Trạng thái không tìm thấy sản phẩm -->
-            <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center">
-                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                    <i data-lucide="search-x" class="w-6 h-6"></i>
-                </div>
-                <h3 class="font-bold text-slate-800 mb-1">Không tìm thấy deal phù hợp</h3>
-                <p class="text-sm text-slate-500 mb-4">Thử xóa từ khóa tìm kiếm hoặc chọn lại danh mục "Tất cả" nhé.</p>
-                <button onclick="resetFilters(event)" class="px-4 py-2 bg-brand-500 text-white text-sm font-semibold rounded-xl hover:bg-brand-600 transition-colors">
-                    Xem toàn bộ Top 5 hôm nay
-                </button>
-            </div>
-        </section>
-
-        <!-- Khu vực hướng dẫn nhanh cách săn deal trên Web -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5">
-            <h3 class="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4 text-brand-500"></i>
-                Mẹo Chốt Đơn Giá Đáy Từ TopTrend Giá Tốt
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span class="font-bold text-slate-900 block mb-1">1. Copy mã trước khi mở App</span>
-                    Hệ thống tự lưu mã vào bộ nhớ tạm. Khi chuyển sang Shopee/Lazada, bạn chỉ cần dán ở bước thanh toán.
-                </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span class="font-bold text-slate-900 block mb-1">2. Ưu tiên link Shopee Video</span>
-                    Các deal có gắn nhãn Shopee Video thường được sàn trợ giá thêm 20% - 50% (tối đa 100k - 200k).
-                </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span class="font-bold text-slate-900 block mb-1">3. Canh đúng khung giờ vàng</span>
-                    Nếu mã báo hết lượt, hãy quay lại vào các mốc 0h - 9h - 12h - 18h - 21h để lấy lượt mới.
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- FOOTER & NÚT QUẢN TRỊ ADMIN -->
-    <footer class="max-w-5xl mx-auto px-4 mt-10 pt-6 border-t border-slate-200 text-center sm:text-left">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-                <p class="font-bold text-sm text-slate-800">TopTrend Giá Tốt <span class="text-slate-400 font-normal">| So giá thông minh - Chốt link món hời</span></p>
-                <p class="text-xs text-slate-500 mt-1">Dữ liệu giá được tổng hợp và đối chiếu tự động lúc 08:00 sáng hàng ngày.</p>
-            </div>
-            <!-- Nút Admin Cấu hình Link Affiliate -->
-            <button onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors">
-                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-                Cấu hình Link Affiliate (Dành cho Admin)
-            </button>
+    <!-- Voucher Hub -->
+    <section id="voucher-box" class="rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 p-4 sm:p-5 text-white shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg flex items-center gap-1.5">⚡ Kho Mã Giảm Giá & Khung Giờ Back Lượt</h2>
+          <p class="text-xs text-orange-50">Bước 1: Copy mã bên dưới → Bước 2: Bấm chốt deal để áp tự động</p>
         </div>
-    </footer>
-
-    <!-- 4A. MODAL 'CHỐT LINK THÔNG MINH' (Smart Checkout Bridge) -->
-    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
-            <!-- Header Modal -->
-            <div class="bg-gradient-to-r from-brand-500 to-orange-500 px-5 py-4 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                    <span class="font-bold text-base">Trạm Chốt Link Món Hời</span>
-                </div>
-                <button onclick="closeCheckoutModal()" class="p-1 hover:bg-white/20 rounded-lg transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Nội dung Modal -->
-            <div class="p-5 space-y-4">
-                <!-- Thông tin deal đã chọn -->
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-deal-600 bg-deal-100 px-2 py-0.5 rounded-md">
-                        Đã chọn sàn giá tốt nhất
-                    </span>
-                    <h4 id="modal-product-name" class="font-bold text-slate-900 text-sm mt-2 leading-snug">Tên sản phẩm</h4>
-                    <div class="flex items-baseline justify-between mt-2 pt-2 border-t border-slate-200/70">
-                        <div>
-                            <span class="text-xs text-slate-500 block">Giá tốt nhất tại <strong id="modal-best-platform" class="text-slate-800">Shopee</strong>:</span>
-                            <span id="modal-best-price" class="text-xl font-extrabold text-brand-500">462.000đ</span>
-                        </div>
-                        <span id="modal-saving-badge" class="text-xs font-bold text-deal-600 bg-deal-50 px-2.5 py-1 rounded-lg border border-deal-200">
-                            Tiết kiệm 338.000đ
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Hộp nhắc Copy Mã giảm giá đi kèm -->
-                <div class="p-3.5 rounded-xl bg-orange-50/80 border border-orange-200 border-dashed">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-bold text-orange-800 flex items-center gap-1">
-                            <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
-                            Mã giảm giá gợi ý đi kèm:
-                        </span>
-                        <span class="text-[11px] font-medium text-orange-600" id="modal-voucher-desc">Giảm 20% tối đa 100K</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1 bg-white border border-orange-200 rounded-lg px-3 py-2 font-mono font-bold text-sm text-brand-600 tracking-wider text-center select-all" id="modal-voucher-code">
-                            TOPTREND27
-                        </div>
-                        <button id="modal-copy-btn" onclick="copyModalVoucher()" class="px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Copy Mã</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Thông tin Sub_ID Tracking (Minh bạch & chuyên nghiệp) -->
-                <div class="flex items-center justify-between text-[11px] text-slate-400 bg-slate-50 px-3 py-2 rounded-lg">
-                    <span>Mã theo dõi phiên (Sub_ID):</span>
-                    <code id="modal-sub-id" class="font-mono text-slate-600 font-semibold">web_top5_bf2026</code>
-                </div>
-
-                <!-- Nút hành động chính -->
-                <div class="pt-1 space-y-2">
-                    <a id="modal-redirect-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="trackOutboundClick()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
-                        <span>Mở Ứng Dụng Mua Ngay</span>
-                        <i data-lucide="external-link" class="w-4 h-4"></i>
-                    </a>
-                    <button onclick="closeCheckoutModal()" class="w-full py-2 text-xs font-medium text-slate-500 hover:text-slate-800">
-                        Quay lại xem các deal khác
-                    </button>
-                </div>
-            </div>
+        <div class="bg-black/20 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <span>Mốc tiếp theo:</span>
+          <span id="countdown-timer" class="font-mono-code bg-white text-slate-900 px-2 py-0.5 rounded font-bold">00:00:00</span>
         </div>
+      </div>
+      <div id="voucher-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Deals List -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900 border-l-4 border-orange-500 pl-2.5">
+          Bảng Xếp Hạng Deal Đáng Mua
+        </h2>
+        <span id="deal-count" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 sản phẩm</span>
+      </div>
+      <div id="deals-container" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Modal Chốt Link Thông Minh -->
+  <div id="deal-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-2">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">✅ ĐÃ KIỂM DUYỆT GIÁ TỐT</span>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <h3 id="modal-title" class="font-bold text-base text-slate-900 leading-snug"></h3>
+      <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-slate-500">Giá tốt nhất tìm được:</p>
+          <p id="modal-price" class="text-xl font-extrabold text-orange-600"></p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-slate-500">Nơi bán rẻ nhất:</p>
+          <p id="modal-store" class="text-sm font-bold text-slate-800"></p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
+        💡 <strong>Mẹo chốt đơn:</strong> Hãy chắc chắn bạn đã bấm <strong>Copy Mã</strong> ở trên để dán tại bước thanh toán trên sàn nhé!
+      </p>
+      <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer"
+        class="block w-full text-center py-3 rounded-xl bg-gradient-to-r from-orange-600 to-red-600 hover:opacity-95 text-white font-bold text-sm shadow-md transition">
+        Chốt Link Món Hời Ngay ➔
+      </a>
     </div>
+  </div>
 
-    <!-- MODAL LỊCH SỬ GIÁ (Biểu đồ mini trực quan bằng SVG) -->
-    <div id="history-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="trending-down" class="w-5 h-5 text-deal-500"></i>
-                    <span class="font-bold text-slate-900 text-sm">Biến Động Giá 30 Ngày Qua</span>
-                </div>
-                <button onclick="closeHistoryModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+  <!-- Toast Copy -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg">
+    ✅ Đã copy mã giảm giá! Dán ở bước thanh toán nhé.
+  </div>
+
+  <script>
+    // =========================================================================
+    // 2 ĐƯỜNG LINK CSV XUẤT BẢN TỪ GOOGLE SHEETS CỦA BẠN
+    // =========================================================================
+    const DEALS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTcx7QqAD3M-AqaV0SCUSVG51rHWTIQdCSTVlodUZm_L9QSa5wwquf8U52HAMOUNB5HoJXjp6rVDG9U/pub?gid=0&single=true&output=csv";
+    const VOUCHERS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTcx7QqAD3M-AqaV0SCUSVG51rHWTIQdCSTVlodUZm_L9QSa5wwquf8U52HAMOUNB5HoJXjp6rVDG9U/pub?gid=1550494565&single=true&output=csv";
+
+    // Dữ liệu dự phòng hiển thị ngay lập tức nếu mạng chậm
+    const FALLBACK_VOUCHERS = [
+      { platform: "Shopee Video", code: "SPVBF100K", title: "Giảm 25% tối đa 100K", desc: "Đơn từ 150K qua kênh Video", badgeColor: "orange" },
+      { platform: "Shopee Mall Xtra", code: "MALLXTRA27", title: "Giảm 15% tối đa 1 Triệu", desc: "Áp dụng hàng Điện tử & Gia dụng", badgeColor: "red" },
+      { platform: "Lazada Bonus", code: "LZDBONUS40", title: "Giảm 40K đơn từ 200K", desc: "Cộng dồn voucher tích lũy", badgeColor: "blue" },
+      { platform: "Freeship 0Đ", code: "FSVIP0D2711", title: "Miễn phí vận chuyển 50K", desc: "Cho mọi đơn hàng hỏa tốc", badgeColor: "green" }
+    ];
+
+    const FALLBACK_DEALS = [
+      {
+        id: "1",
+        name: "Máy sấy quần áo gấp gọn Xiaomi GX-G1 YANGZI SOTHING (430W)",
+        category: "gia-dung",
+        isBottomPrice: "TRUE",
+        discountTag: "GIẢM SỐC 42%",
+        bestPrice: "462.000đ",
+        bestStore: "Shopee",
+        originalPrice: "800.000đ",
+        reason: "Nhu cầu sấy khô, khử khuẩn quần áo tăng vọt dịp cuối năm; thiết kế gấp gọn dễ mang đi du lịch hoặc dùng cho phòng trọ.",
+        verdict: "NÊN MUA, vì giảm sâu tới 42% so với ngày thường, công suất 430W sấy 3D tiết kiệm điện.",
+        affiliateUrl: "https://collshp.com/toptrengiatot?view=storefront",
+        comparePrices: "Shopee:462.000đ | Lazada:490.000đ | TikTok Shop:485.000đ | Tiki:520.000đ"
+      }
+    ];
+
+    let allDeals = [];
+    let currentCategory = "all";
+    let searchQuery = "";
+
+    function copyCode(code) {
+      navigator.clipboard.writeText(code);
+      const toast = document.getElementById("toast");
+      toast.textContent = `✅ Đã copy mã "${code}"! Bấm chốt deal để áp dụng.`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    function renderVouchers(vouchers) {
+      const colorMap = {
+        orange: "bg-orange-50 text-orange-600",
+        red: "bg-red-50 text-red-600",
+        blue: "bg-blue-50 text-blue-600",
+        green: "bg-emerald-50 text-emerald-600"
+      };
+      const container = document.getElementById("voucher-list");
+      container.innerHTML = vouchers.map(v => `
+        <div class="bg-white text-slate-900 rounded-xl p-3.5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded ${colorMap[v.badgeColor] || colorMap.orange}">${v.platform}</span>
+              <span class="font-mono-code text-[11px] text-slate-500 font-semibold">${v.code}</span>
             </div>
-            <div class="p-5">
-                <h4 id="history-product-name" class="font-bold text-sm text-slate-800 mb-3">Tên sản phẩm</h4>
-                <!-- Khung vẽ biểu đồ SVG -->
-                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 mb-3" id="history-chart-box">
-                    <!-- Render SVG động -->
-                </div>
-                <div class="flex items-center justify-between text-xs bg-deal-50 text-deal-700 p-3 rounded-xl border border-deal-200/70">
-                    <span class="font-medium">Kết luận hệ thống:</span>
-                    <span class="font-bold">Đang ở vùng đáy thấp nhất tháng!</span>
-                </div>
-            </div>
+            <p class="font-bold text-sm text-slate-900">${v.title}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${v.desc}</p>
+          </div>
+          <button onclick="copyCode('${v.code}')" class="mt-3 w-full py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition">
+            📋 Copy Mã
+          </button>
         </div>
-    </div>
+      `).join("");
+    }
 
-    <!-- 4B. MODAL QUẢN TRỊ NHANH (Admin Link Updater - Lưu LocalStorage) -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
-            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+    function openModal(dealIndex) {
+      const filtered = getFilteredDeals();
+      const deal = filtered[dealIndex];
+      if (!deal) return;
+      document.getElementById("modal-title").textContent = deal.name;
+      document.getElementById("modal-price").textContent = deal.bestPrice;
+      document.getElementById("modal-store").textContent = deal.bestStore;
+      document.getElementById("modal-link").href = deal.affiliateUrl || "#";
+      document.getElementById("deal-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("deal-modal").classList.add("hidden");
+    }
+
+    function getFilteredDeals() {
+      return allDeals.filter(d => {
+        const matchCat =
+          currentCategory === "all" ||
+          (currentCategory === "bottom" && String(d.isBottomPrice).toUpperCase() === "TRUE") ||
+          d.category === currentCategory;
+        const matchSearch = !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+    }
+
+    function renderDeals() {
+      const filtered = getFilteredDeals();
+      document.getElementById("deal-count").textContent = `${filtered.length} sản phẩm`;
+      const container = document.getElementById("deals-container");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((d, idx) => {
+        const isBottom = String(d.isBottomPrice).toUpperCase() === "TRUE";
+        const compareBadges = (d.comparePrices || "").split("|").filter(Boolean).map(item => {
+          const [store, price] = item.split(":");
+          const isBest = store && store.trim().toLowerCase() === (d.bestStore || "").trim().toLowerCase();
+          return `<span class="px-2.5 py-1 rounded-lg text-xs border ${isBest ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+            ${store ? store.trim() : ""}: <strong>${price ? price.trim() : ""}</strong>
+          </span>`;
+        }).join("");
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:border-orange-300 transition space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-extrabold">#${d.id || idx + 1}</span>
+                ${d.discountTag ? `<span class="px-2 py-0.5 rounded bg-red-50 text-red-600 text-[11px] font-bold">${d.discountTag}</span>` : ""}
+                ${isBottom ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-bold">📉 ĐÁY GIÁ 30 NGÀY</span>` : ""}
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Rẻ nhất tại ${d.bestStore}</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5 flex-1">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 leading-snug">${d.name}</h3>
+                <p class="text-xs text-slate-600">📈 <strong>Vì sao hot:</strong> ${d.reason}</p>
+                <p class="text-xs text-emerald-800 bg-emerald-50/70 p-2 rounded-lg">✅ <strong>Verdict:</strong> ${d.verdict}</p>
+              </div>
+
+              <div class="sm:text-right shrink-0 bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl flex sm:flex-col items-center sm:items-end justify-between">
                 <div>
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i data-lucide="sliders" class="w-4 h-4 text-brand-500"></i>
-                        Quản Trị Link Affiliate (Lưu Trình Duyệt)
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Dán link rút gọn Shopee/Lazada của bạn vào từng sản phẩm để test trực tiếp</p>
+                  <p class="text-xs text-slate-400 line-through">${d.originalPrice}</p>
+                  <p class="text-2xl font-extrabold text-orange-600">${d.bestPrice}</p>
                 </div>
-                <button onclick="closeAdminModal()" class="p-1.5 hover:bg-white/10 rounded-lg transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button onclick="openModal(${idx})" class="sm:mt-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition">
+                  Chốt link món hời ➔
                 </button>
+              </div>
             </div>
 
-            <div class="p-5 overflow-y-auto space-y-4 flex-1" id="admin-form-list">
-                <!-- Render danh sách input link affiliate cho 5 sản phẩm -->
-            </div>
+            ${compareBadges ? `<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5"><span class="text-[11px] text-slate-400 mr-1">So giá đa sàn:</span>${compareBadges}</div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
 
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <button onclick="resetAdminLinks()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition-colors">
-                    Khôi phục mặc định
-                </button>
-                <div class="flex items-center gap-2">
-                    <button onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-200/70 text-xs font-semibold">
-                        Hủy
-                    </button>
-                    <button onclick="saveAdminLinks()" class="px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
-                        Lưu Cấu Hình Link
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+    function loadGoogleSheetData() {
+      const statusEl = document.getElementById("sync-status");
+      if (!DEALS_CSV_URL.startsWith("http")) {
+        allDeals = FALLBACK_DEALS;
+        renderVouchers(FALLBACK_VOUCHERS);
+        renderDeals();
+        statusEl.textContent = "⚠️ Đang dùng dữ liệu mẫu (Chưa gắn link CSV Google Sheets)";
+        return;
+      }
 
-    <script>
-        // ==========================================
-        // 1. DỮ LIỆU GỐC (BẢN TIN BLACK FRIDAY 27/11/2026)
-        // ==========================================
-        const CATEGORIES = [
-            { id: 'all', label: 'Tất cả (5)', icon: 'layout-grid' },
-            { id: 'bottom', label: 'Giá chạm đáy', icon: 'trending-down' },
-            { id: 'home', label: 'Gia dụng', icon: 'home' },
-            { id: 'tech', label: 'Công nghệ', icon: 'smartphone' },
-            { id: 'beauty', label: 'Làm đẹp', icon: 'sparkles' },
-            { id: 'consumer', label: 'Tiêu dùng', icon: 'shopping-cart' }
-        ];
-
-        const VOUCHERS = [
-            {
-                id: 'v1',
-                platform: 'Shopee Video',
-                badgeColor: 'bg-brand-50 text-brand-600 border-brand-200',
-                title: 'Giảm 25% tối đa 100K',
-                condition: 'Đơn từ 150K qua kênh Video',
-                code: 'SPVBF100K'
-            },
-            {
-                id: 'v2',
-                platform: 'Shopee Mall Xtra',
-                badgeColor: 'bg-red-50 text-red-600 border-red-200',
-                title: 'Giảm 15% tối đa 1 Triệu',
-                condition: 'Áp dụng hàng Điện tử & Gia dụng',
-                code: 'MALLXTRA27'
-            },
-            {
-                id: 'v3',
-                platform: 'Lazada Bonus',
-                badgeColor: 'bg-blue-50 text-blue-600 border-blue-200',
-                title: 'Giảm 40K đơn từ 200K',
-                condition: 'Cộng dồn voucher tích lũy',
-                code: 'LZDBONUS40'
-            },
-            {
-                id: 'v4',
-                platform: 'Freeship 0Đ',
-                badgeColor: 'bg-deal-50 text-deal-600 border-deal-200',
-                title: 'Miễn phí vận chuyển 50K',
-                condition: 'Cho mọi đơn hàng hỏa tốc',
-                code: 'FSVIP0D2711'
-            }
-        ];
-
-        const DEFAULT_PRODUCTS = [
-            {
-                id: 'p1',
-                rank: 1,
-                name: 'Máy sấy quần áo gấp gọn Xiaomi GX-G1 YANGZI SOTHING (430W)',
-                categories: ['home', 'bottom'],
-                tags: ['GIẢM SỐC 42%', 'ĐÁY GIÁ 30 NGÀY'],
-                hotReason: 'Nhu cầu sấy khô, khử khuẩn quần áo tăng vọt dịp cuối năm; thiết kế gấp gọn dễ mang du lịch hoặc dùng cho phòng trọ.',
-                bestPlatform: 'Shopee',
-                bestPrice: 462000,
-                originalPrice: 800000,
-                suggestedCode: 'SPVBF100K',
-                suggestedCodeDesc: 'Giảm 25% tối đa 100K qua Shopee Video',
-                subId: 'web_top5_p1_xiaomi_dryer',
-                defaultUrl: 'https://shopee.vn/search?keyword=M%C3%A1y%20s%E1%BA%A5y%20qu%E1%BA%A7n%20%C3%A1o%20g%E1%BA%A5p%20g%E1%BB%8Dn%20Xiaomi%20GX-G1',
-                prices: [
-                    { store: 'Shopee', price: 462000, isBest: true },
-                    { store: 'TikTok Shop', price: 485000, isBest: false },
-                    { store: 'Lazada', price: 490000, isBest: false },
-                    { store: 'Tiki', price: 520000, isBest: false }
-                ],
-                verdict: 'NÊN MUA, vì giảm sâu tới 42% so với ngày thường, công suất 430W sấy 3D tiết kiệm điện và giải quyết dứt điểm nỗi lo quần áo ẩm mùi.',
-                priceHistory: [800, 780, 750, 790, 650, 580, 462]
-            },
-            {
-                id: 'p2',
-                rank: 2,
-                name: 'Pin sạc dự phòng Pisen Quick Powerlink X2 10000mAh 22.5W (D165)',
-                categories: ['tech', 'bottom'],
-                tags: ['CHUẨN HÀNG KHÔNG', 'BÁN CHẠY #1'],
-                hotReason: 'Tích hợp sẵn 2 dây sạc nhanh trên thân máy, đạt chuẩn an toàn hàng không, nằm trong nhóm phụ kiện bán chạy nhất Black Friday.',
-                bestPlatform: 'CellphoneS / Shopee Mall',
-                bestPrice: 641000,
-                originalPrice: 890000,
-                suggestedCode: 'MALLXTRA27',
-                suggestedCodeDesc: 'Áp mã Smember hoặc Voucher Mall Xtra',
-                subId: 'web_top5_p2_pisen_x2',
-                defaultUrl: 'https://shopee.vn/search?keyword=Pin%20s%E1%BA%A1c%20d%E1%BB%B1%20ph%C3%B2ng%20Pisen%20Quick%20Powerlink%20X2',
-                prices: [
-                    { store: 'CellphoneS', price: 641000, isBest: true },
-                    { store: 'Shopee Mall', price: 675000, isBest: false },
-                    { store: 'Lazada', price: 689000, isBest: false },
-                    { store: 'Tiki', price: 710000, isBest: false }
-                ],
-                verdict: 'NÊN MUA, vì tiện lợi không cần mang theo cáp rời, thương hiệu Pisen có gói bảo hiểm cháy nổ an toàn tuyệt đối cho điện thoại.',
-                priceHistory: [890, 890, 850, 820, 760, 690, 641]
-            },
-            {
-                id: 'p3',
-                rank: 3,
-                name: 'Máy hút ẩm thông minh Xiaomi New Widetech 12L (Kết nối Mi Home)',
-                categories: ['home', 'tech', 'bottom'],
-                tags: ['CHÍNH HÃNG MALL', 'ĐÁY GIÁ CUỐI NĂM'],
-                hotReason: 'Công suất hút 12L/ngày cho phòng ≤ 25m², vận hành siêu êm (~35.6 dB), tích hợp chế độ sấy quần áo và điều khiển từ xa qua App.',
-                bestPlatform: 'AHA Store / Shopee',
-                bestPrice: 2790000,
-                originalPrice: 3990000,
-                suggestedCode: 'MALLXTRA27',
-                suggestedCodeDesc: 'Giảm 15% tối đa 1 Triệu cho hàng Gia dụng',
-                subId: 'web_top5_p3_widetech_12l',
-                defaultUrl: 'https://shopee.vn/search?keyword=M%C3%A1y%20h%C3%BAt%20%E1%BA%A9m%20Xiaomi%20New%20Widetech%2012L',
-                prices: [
-                    { store: 'AHA Store', price: 2790000, isBest: true },
-                    { store: 'Shopee', price: 2794000, isBest: false },
-                    { store: 'Lazada', price: 2950000, isBest: false },
-                    { store: 'Tiki', price: 3150000, isBest: false }
-                ],
-                verdict: 'NÊN MUA, vì mức giá dưới 2,8 triệu đồng cho bản 12L thông minh là đáy giá tốt nhất đợt sale cuối năm nay.',
-                priceHistory: [3990, 3890, 3650, 3500, 3290, 2990, 2790]
-            },
-            {
-                id: 'p4',
-                rank: 4,
-                name: 'Gel rửa mặt La Roche-Posay Effaclar Purifying Foaming Gel 400ml',
-                categories: ['beauty'],
-                tags: ['CHÍNH HÃNG MALL', 'TẶNG QUÀ MINI'],
-                hotReason: 'Sữa rửa mặt "quốc dân" cho da dầu mụn; dịp Black Friday các gian hàng chính hãng tung gói combo tặng kèm chai mini 50ml tiết kiệm.',
-                bestPlatform: 'Picare / Shopee Mall',
-                bestPrice: 491000,
-                originalPrice: 655000,
-                suggestedCode: 'SPVBF100K',
-                suggestedCodeDesc: 'Giảm thêm 15-20% qua Shopee Live/Video',
-                subId: 'web_top5_p4_laroche_400ml',
-                defaultUrl: 'https://shopee.vn/search?keyword=Gel%20r%E1%BB%ADa%20m%E1%BA%B7t%20La%20Roche-Posay%20Effaclar%20400ml',
-                prices: [
-                    { store: 'Picare', price: 491000, isBest: true },
-                    { store: 'Shopee Mall', price: 540000, isBest: false },
-                    { store: 'Lazada', price: 550000, isBest: false },
-                    { store: 'Tiki', price: 565000, isBest: false }
-                ],
-                verdict: 'NÊN MUA, vì chai đại 400ml dùng được 5–6 tháng, chốt kèm voucher Shopee Live/Video giúp giá thực trả giảm thêm 15–20%.',
-                priceHistory: [655, 640, 620, 595, 580, 550, 491]
-            },
-            {
-                id: 'p5',
-                rank: 5,
-                name: 'Nước giặt xả quần áo cho bé D-nee 3000ml (Tem Đại Thịnh chính hãng)',
-                categories: ['consumer', 'bottom'],
-                tags: ['GIẢM SỐC 43%', 'FREESHIP 0Đ'],
-                hotReason: 'Mặt hàng tiêu dùng thiết yếu được các gia đình săn mua theo can lớn trong các khung giờ Freeship Xtra 0Đ.',
-                bestPlatform: 'Lazada',
-                bestPrice: 124713,
-                originalPrice: 220000,
-                suggestedCode: 'LZDBONUS40',
-                suggestedCodeDesc: 'Áp mã Lazada Bonus + Freeship 0Đ',
-                subId: 'web_top5_p5_dnee_3000ml',
-                defaultUrl: 'https://www.lazada.vn/catalog/?q=N%C6%B0%E1%BB%9Bc%20gi%E1%BA%B7t%20D-nee%203000ml%20%C4%90%E1%BA%A1i%20Th%E1%BB%8Bnh',
-                prices: [
-                    { store: 'Lazada', price: 124713, isBest: true },
-                    { store: 'Shopee', price: 145000, isBest: false },
-                    { store: 'TikTok Shop', price: 155000, isBest: false },
-                    { store: 'Tiki', price: 245000, isBest: false }
-                ],
-                verdict: 'NÊN MUA, vì hàng tiêu hao bắt buộc phải dùng, săn đúng gian hàng có tem nhập khẩu Đại Thịnh sẽ tránh được hàng pha loãng.',
-                priceHistory: [220, 210, 195, 185, 165, 149, 125]
-            }
-        ];
-
-        // ==========================================
-        // 2. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE
-        // ==========================================
-        let currentCategory = 'all';
-        let searchQuery = '';
-        let customLinks = JSON.parse(localStorage.getItem('toptrend_affiliate_links') || '{}');
-        let activeModalProduct = null;
-
-        // Lấy link affiliate (ưu tiên link Admin đã cấu hình trong LocalStorage)
-        function getProductAffiliateUrl(product) {
-            if (customLinks[product.id] && customLinks[product.id].trim() !== '') {
-                return customLinks[product.id].trim();
-            }
-            // Gắn tham số Sub_ID giả lập vào URL mặc định
-            const separator = product.defaultUrl.includes('?') ? '&' : '?';
-            return `${product.defaultUrl}${separator}utm_source=toptrend&sub_id=${product.subId}`;
+      Papa.parse(DEALS_CSV_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          allDeals = results.data.filter(row => row.name && row.name.trim() !== "");
+          renderDeals();
+          statusEl.textContent = "✅ Đã đồng bộ trực tiếp từ Google Sheets";
+        },
+        error: function() {
+          allDeals = FALLBACK_DEALS;
+          renderDeals();
+          statusEl.textContent = "⚠️ Lỗi tải Sheet, đang hiển thị dữ liệu dự phòng";
         }
+      });
 
-        // Định dạng tiền tệ VNĐ
-        function formatVND(amount) {
-            return amount.toLocaleString('vi-VN') + 'đ';
-        }
-
-        // Định dạng giá rút gọn cho bảng so sánh (VD: 462k, 124.7k, 2.790k)
-        function formatShortPrice(amount) {
-            if (amount === 124713) return '124.7k';
-            const k = amount / 1000;
-            return k.toLocaleString('vi-VN') + 'k';
-        }
-
-        // ==========================================
-        // 3. HỆ THỐNG THÔNG BÁO TOAST & COPY 1 CHẠM
-        // ==========================================
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const bgClass = type === 'success' 
-                ? 'bg-slate-900 text-white border-slate-700' 
-                : 'bg-brand-600 text-white border-brand-500';
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-0 opacity-100 ${bgClass}`;
-            toast.innerHTML = `
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-deal-400 shrink-0"></i>
-                <span>${message}</span>
-            `;
-            
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
-        }
-
-        // Hàm Copy an toàn trong môi trường iFrame / Mobile Browser
-        function fallbackCopyTextToClipboard(text) {
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            textArea.style.position = "fixed";
-            textArea.style.top = "0";
-            textArea.style.left = "0";
-            textArea.style.opacity = "0";
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-            } catch (err) {
-                console.error('Lỗi sao chép:', err);
-            }
-            document.body.removeChild(textArea);
-        }
-
-        function copyVoucherCode(code, btnElement) {
-            fallbackCopyTextToClipboard(code);
-            showToast(`Đã sao chép mã "${code}"! Dán ngay ở bước thanh toán.`);
-
-            if (btnElement) {
-                const originalHTML = btnElement.innerHTML;
-                btnElement.classList.remove('bg-brand-500', 'hover:bg-brand-600', 'text-white');
-                btnElement.classList.add('bg-deal-500', 'text-white');
-                btnElement.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Đã sao chép!</span>`;
-                lucide.createIcons();
-
-                setTimeout(() => {
-                    btnElement.classList.remove('bg-deal-500');
-                    btnElement.classList.add('bg-brand-500', 'hover:bg-brand-600');
-                    btnElement.innerHTML = originalHTML;
-                    lucide.createIcons();
-                }, 2000);
-            }
-        }
-
-        // ==========================================
-        // 4. ĐỒNG HỒ ĐẾM NGƯỢC KHUNG GIỜ SĂN SALE (0h - 9h - 12h - 18h - 21h)
-        // ==========================================
-        const SALE_HOURS = [0, 9, 12, 18, 21];
-
-        function updateCountdown() {
-            const now = new Date();
-            const currentHour = now.getHours();
-            
-            // Tìm mốc giờ tung mã tiếp theo
-            let nextHour = SALE_HOURS.find(h => h > currentHour);
-            const target = new Date(now);
-            
-            if (nextHour === undefined) {
-                // Nếu đã qua 21h, mốc tiếp theo là 0h ngày mai
-                nextHour = 0;
-                target.setDate(target.getDate() + 1);
-            }
-            target.setHours(nextHour, 0, 0, 0);
-
-            const diffMs = target - now;
-            const hours = Math.floor(diffMs / (1000 * 60 * 60));
-            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
-
-            document.getElementById('next-slot-label').textContent = `Mốc ${nextHour}H sau:`;
-            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
-            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
-        }
-
-        function renderTimeSlots() {
-            const nowHour = new Date().getHours();
-            const grid = document.getElementById('time-slots-grid');
-            
-            // Xác định khung giờ hiện tại đang diễn ra
-            let activeSlot = 0;
-            for (const h of SALE_HOURS) {
-                if (nowHour >= h) activeSlot = h;
-            }
-
-            grid.innerHTML = SALE_HOURS.map(h => {
-                const isCurrent = h === activeSlot;
-                const isPast = h < activeSlot;
-                
-                let cardStyle = 'bg-white border-slate-200 text-slate-600';
-                let statusText = 'Sắp mở';
-                
-                if (isCurrent) {
-                    cardStyle = 'bg-brand-500 border-brand-600 text-white shadow-sm';
-                    statusText = 'Đang diễn ra';
-                } else if (isPast) {
-                    cardStyle = 'bg-slate-100 border-slate-200 text-slate-400';
-                    statusText = 'Đã qua';
-                }
-
-                return `
-                    <div class="p-2 rounded-xl border ${cardStyle}">
-                        <div class="font-extrabold text-sm">${String(h).padStart(2, '0')}:00</div>
-                        <div class="text-[10px] font-medium mt-0.5">${statusText}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function toggleScheduleDrawer() {
-            const drawer = document.getElementById('schedule-drawer');
-            drawer.classList.toggle('hidden');
-        }
-
-        // ==========================================
-        // 5. RENDER GIAO DIỆN VOUCHER & DANH MỤC & SẢN PHẨM
-        // ==========================================
-        function renderVouchers() {
-            const container = document.getElementById('voucher-list');
-            container.innerHTML = VOUCHERS.map(v => `
-                <div class="bg-white rounded-xl border border-slate-200/90 p-3 flex flex-col justify-between gap-2.5 shadow-2xs hover:border-brand-300 transition-colors">
-                    <div>
-                        <div class="flex items-center justify-between gap-1 mb-1.5">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${v.badgeColor}">
-                                ${v.platform}
-                            </span>
-                            <span class="font-mono text-[11px] font-bold text-slate-500">${v.code}</span>
-                        </div>
-                        <h3 class="font-extrabold text-sm text-slate-900 leading-snug">${v.title}</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${v.condition}</p>
-                    </div>
-                    <button 
-                        onclick="copyVoucherCode('${v.code}', this)" 
-                        class="w-full py-2 px-3 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
-                    >
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        <span>Copy Mã</span>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function renderCategories() {
-            const container = document.getElementById('category-filters');
-            container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = currentCategory === cat.id;
-                const activeClasses = isActive
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-                
-                return `
-                    <button 
-                        onclick="selectCategory('${cat.id}')"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${activeClasses}"
-                    >
-                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
-                        <span>${cat.label}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderProducts() {
-            const container = document.getElementById('products-container');
-            const emptyState = document.getElementById('empty-state');
-            const countLabel = document.getElementById('product-count');
-
-            // Lọc sản phẩm theo danh mục & từ khóa tìm kiếm
-            const filtered = DEFAULT_PRODUCTS.filter(p => {
-                const matchCat = currentCategory === 'all' || p.categories.includes(currentCategory);
-                const q = searchQuery.toLowerCase().trim();
-                const matchSearch = !q || 
-                    p.name.toLowerCase().includes(q) || 
-                    p.hotReason.toLowerCase().includes(q) ||
-                    p.bestPlatform.toLowerCase().includes(q);
-                return matchCat && matchSearch;
-            });
-
-            countLabel.textContent = `Hiển thị ${filtered.length}/${DEFAULT_PRODUCTS.length} sản phẩm`;
-
-            if (filtered.length === 0) {
-                container.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-
-            container.innerHTML = filtered.map(product => {
-                const discountPercent = Math.round(((product.originalPrice - product.bestPrice) / product.originalPrice) * 100);
-                const hasCustomLink = customLinks[product.id] && customLinks[product.id].trim() !== '';
-
-                // Tạo ô bảng so sánh giá giữa các sàn
-                const priceComparisonHTML = product.prices.map(item => {
-                    if (item.isBest) {
-                        return `
-                            <div class="p-2 rounded-xl bg-deal-50 border border-deal-500/40 relative">
-                                <span class="absolute -top-2 right-1.5 bg-deal-500 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded">RẺ NHẤT</span>
-                                <div class="text-[11px] font-semibold text-deal-800 truncate">${item.store}</div>
-                                <div class="text-sm font-extrabold text-deal-600">${formatShortPrice(item.price)}</div>
-                            </div>
-                        `;
-                    }
-                    return `
-                        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70">
-                            <div class="text-[11px] font-medium text-slate-500 truncate">${item.store}</div>
-                            <div class="text-sm font-bold text-slate-700">${formatShortPrice(item.price)}</div>
-                        </div>
-                    `;
-                }).join('');
-
-                return `
-                    <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow overflow-hidden">
-                        <div class="p-4 sm:p-5">
-                            <!-- Hàng 1: Thứ hạng + Tag trạng thái -->
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-900 text-white font-extrabold text-xs">
-                                        #${product.rank}
-                                    </span>
-                                    ${product.tags.map(tag => `
-                                        <span class="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-600 border border-brand-200/70 text-[11px] font-extrabold tracking-tight">
-                                            ${tag}
-                                        </span>
-                                    `).join('')}
-                                    ${hasCustomLink ? `<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">Đã gắn Link Aff</span>` : ''}
-                                </div>
-                                <span class="text-xs font-bold text-deal-600 bg-deal-50 px-2.5 py-1 rounded-lg">
-                                    Tiết kiệm ${discountPercent}%
-                                </span>
-                            </div>
-
-                            <!-- Hàng 2: Tên sản phẩm & Lý do hot -->
-                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-1.5">
-                                ${product.name}
-                            </h3>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                                <span class="font-bold text-slate-800">📈 Vì sao hot:</span> ${product.hotReason}
-                            </p>
-
-                            <!-- Hàng 3: Khối Giá Rẻ Nhất & Bảng So Giá Đa Sàn -->
-                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/60 mb-4">
-                                <!-- Giá tốt nhất -->
-                                <div class="lg:col-span-5">
-                                    <div class="text-xs font-semibold text-slate-500 flex items-center gap-1">
-                                        <span>Rẻ nhất tìm được tại</span>
-                                        <span class="text-brand-600 font-bold underline decoration-brand-300">${product.bestPlatform}</span>:
-                                    </div>
-                                    <div class="flex items-baseline gap-2.5 mt-1">
-                                        <span class="text-2xl sm:text-3xl font-extrabold text-brand-500 tracking-tight">
-                                            ${formatVND(product.bestPrice)}
-                                        </span>
-                                        <span class="text-xs sm:text-sm text-slate-400 line-through font-medium">
-                                            ${formatVND(product.originalPrice)}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Bảng so giá 4 sàn -->
-                                <div class="lg:col-span-7">
-                                    <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                                        <i data-lucide="scale" class="w-3.5 h-3.5"></i>
-                                        So sánh giá thực tế giữa các sàn:
-                                    </div>
-                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                        ${priceComparisonHTML}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Hàng 4: Đánh giá chuyên gia (Verdict) -->
-                            <div class="flex items-start gap-2.5 p-3 rounded-xl bg-deal-50/70 border border-deal-200/70 mb-4">
-                                <div class="p-1 rounded-lg bg-deal-500 text-white shrink-0 mt-0.5">
-                                    <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
-                                </div>
-                                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
-                                    <strong class="text-deal-700 font-extrabold">Verdict:</strong> ${product.verdict}
-                                </p>
-                            </div>
-
-                            <!-- Hàng 5: Hai nút hành động tối ưu chuyển đổi -->
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                                <button 
-                                    onclick="openCheckoutModal('${product.id}')"
-                                    class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
-                                >
-                                    <span>Chốt link món hời (${product.bestPlatform.split('/')[0].trim()})</span>
-                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                                </button>
-                                <button 
-                                    onclick="openHistoryModal('${product.id}')"
-                                    class="py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors"
-                                >
-                                    <i data-lucide="line-chart" class="w-4 h-4 text-slate-500"></i>
-                                    <span>Xem lịch sử giá</span>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // 6. TƯƠNG TÁC LỌC & TÌM KIẾM
-        // ==========================================
-        function selectCategory(catId) {
-            currentCategory = catId;
-            renderCategories();
-            renderProducts();
-        }
-
-        function handleSearch(val) {
-            searchQuery = val;
-            const clearBtn = document.getElementById('clear-search');
-            if (val.trim().length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-            renderProducts();
-        }
-
-        function clearSearch() {
-            const input = document.getElementById('search-input');
-            input.value = '';
-            handleSearch('');
-            input.focus();
-        }
-
-        function resetFilters(e) {
-            if (e) e.preventDefault();
-            currentCategory = 'all';
-            searchQuery = '';
-            document.getElementById('search-input').value = '';
-            document.getElementById('clear-search').classList.add('hidden');
-            renderCategories();
-            renderProducts();
-        }
-
-        // ==========================================
-        // 7. MODAL CHỐT LINK THÔNG MINH (CHECKOUT BRIDGE)
-        // ==========================================
-        function openCheckoutModal(productId) {
-            const product = DEFAULT_PRODUCTS.find(p => p.id === productId);
-            if (!product) return;
-            activeModalProduct = product;
-
-            const saving = product.originalPrice - product.bestPrice;
-            const finalUrl = getProductAffiliateUrl(product);
-
-            document.getElementById('modal-product-name').textContent = product.name;
-            document.getElementById('modal-best-platform').textContent = product.bestPlatform;
-            document.getElementById('modal-best-price').textContent = formatVND(product.bestPrice);
-            document.getElementById('modal-saving-badge').textContent = `Tiết kiệm ${formatVND(saving)}`;
-            document.getElementById('modal-voucher-code').textContent = product.suggestedCode;
-            document.getElementById('modal-voucher-desc').textContent = product.suggestedCodeDesc;
-            document.getElementById('modal-sub-id').textContent = product.subId;
-            document.getElementById('modal-redirect-btn').href = finalUrl;
-
-            const modal = document.getElementById('checkout-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeCheckoutModal() {
-            const modal = document.getElementById('checkout-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            activeModalProduct = null;
-        }
-
-        function copyModalVoucher() {
-            if (!activeModalProduct) return;
-            const btn = document.getElementById('modal-copy-btn');
-            copyVoucherCode(activeModalProduct.suggestedCode, btn);
-        }
-
-        function trackOutboundClick() {
-            if (!activeModalProduct) return;
-            showToast(`Đang chuyển tới ${activeModalProduct.bestPlatform} kèm mã ${activeModalProduct.suggestedCode}...`);
-        }
-
-        // ==========================================
-        // 8. MODAL LỊCH SỬ GIÁ (BIỂU ĐỒ SVG)
-        // ==========================================
-        function openHistoryModal(productId) {
-            const product = DEFAULT_PRODUCTS.find(p => p.id === productId);
-            if (!product) return;
-
-            document.getElementById('history-product-name').textContent = product.name;
-            
-            const data = product.priceHistory;
-            const maxVal = Math.max(...data);
-            const minVal = Math.min(...data);
-            const range = maxVal - minVal || 1;
-            
-            const width = 320;
-            const height = 110;
-            const padX = 20;
-            const padY = 20;
-
-            const points = data.map((val, idx) => {
-                const x = padX + (idx / (data.length - 1)) * (width - padX * 2);
-                const y = height - padY - ((val - minVal) / range) * (height - padY * 2);
-                return `${x},${y}`;
-            }).join(' ');
-
-            const labels = ['30N trước', '25N', '20N', '15N', '10N', '5N', 'Hôm nay'];
-
-            const svgHTML = `
-                <svg viewBox="0 0 ${width} ${height + 20}" class="w-full h-auto overflow-visible">
-                    <!-- Đường lưới ngang -->
-                    <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-                    <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-                    
-                    <!-- Đường biểu đồ giá -->
-                    <polyline fill="none" stroke="#EE4D2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
-                    
-                    <!-- Các điểm mốc -->
-                    ${data.map((val, idx) => {
-                        const x = padX + (idx / (data.length - 1)) * (width - padX * 2);
-                        const y = height - padY - ((val - minVal) / range) * (height - padY * 2);
-                        const isLast = idx === data.length - 1;
-                        return `
-                            <circle cx="${x}" cy="${y}" r="${isLast ? 5 : 3.5}" fill="${isLast ? '#10B981' : '#EE4D2D'}" stroke="#ffffff" stroke-width="1.5" />
-                            <text x="${x}" y="${height + 12}" text-anchor="middle" font-size="9" fill="${isLast ? '#059669' : '#64748b'}" font-weight="${isLast ? 'bold' : 'normal'}">${labels[idx]}</text>
-                        `;
-                    }).join('')}
-                </svg>
-                <div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-200/80 text-xs">
-                    <span class="text-slate-500">Đỉnh 30 ngày: <strong class="text-slate-700">${formatVND(product.originalPrice)}</strong></span>
-                    <span class="text-deal-600 font-bold">Đáy hôm nay: ${formatVND(product.bestPrice)}</span>
-                </div>
-            `;
-
-            document.getElementById('history-chart-box').innerHTML = svgHTML;
-
-            const modal = document.getElementById('history-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeHistoryModal() {
-            const modal = document.getElementById('history-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // ==========================================
-        // 9. MODAL QUẢN TRỊ ADMIN (CẤU HÌNH LINK AFFILIATE)
-        // ==========================================
-        function openAdminModal() {
-            const formList = document.getElementById('admin-form-list');
-            formList.innerHTML = DEFAULT_PRODUCTS.map(p => {
-                const savedVal = customLinks[p.id] || '';
-                return `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <span class="text-xs font-extrabold text-slate-900">#${p.rank}. ${p.name}</span>
-                            <span class="text-[11px] font-bold text-brand-600 shrink-0">${p.bestPlatform}</span>
-                        </div>
-                        <input 
-                            type="url" 
-                            id="admin-input-${p.id}" 
-                            value="${savedVal}"
-                            placeholder="Dán link rút gọn Shopee/Lazada (VD: https://s.shopee.vn/...)" 
-                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-brand-500 font-mono"
-                        >
-                    </div>
-                `;
-            }).join('');
-
-            const modal = document.getElementById('admin-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeAdminModal() {
-            const modal = document.getElementById('admin-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveAdminLinks() {
-            const updated = {};
-            DEFAULT_PRODUCTS.forEach(p => {
-                const input = document.getElementById(`admin-input-${p.id}`);
-                if (input && input.value.trim() !== '') {
-                    updated[p.id] = input.value.trim();
-                }
-            });
-            customLinks = updated;
-            localStorage.setItem('toptrend_affiliate_links', JSON.stringify(customLinks));
-            renderProducts();
-            closeAdminModal();
-            showToast('Đã lưu cấu hình Link Affiliate vào trình duyệt!');
-        }
-
-        function resetAdminLinks() {
-            customLinks = {};
-            localStorage.removeItem('toptrend_affiliate_links');
-            DEFAULT_PRODUCTS.forEach(p => {
-                const input = document.getElementById(`admin-input-${p.id}`);
-                if (input) input.value = '';
-            });
-            renderProducts();
-            showToast('Đã khôi phục toàn bộ link về mặc định.');
-        }
-
-        // Đóng modal khi bấm ra ngoài vùng hộp thoại
-        window.addEventListener('click', (e) => {
-            if (e.target.id === 'checkout-modal') closeCheckoutModal();
-            if (e.target.id === 'history-modal') closeHistoryModal();
-            if (e.target.id === 'admin-modal') closeAdminModal();
+      if (VOUCHERS_CSV_URL.startsWith("http")) {
+        Papa.parse(VOUCHERS_CSV_URL, {
+          download: true,
+          header: true,
+          skipEmptyLines: true,
+          complete: function(results) {
+            const validVouchers = results.data.filter(row => row.code && row.code.trim() !== "");
+            if (validVouchers.length > 0) renderVouchers(validVouchers);
+          }
         });
+      } else {
+        renderVouchers(FALLBACK_VOUCHERS);
+      }
+    }
 
-        // ==========================================
-        // 10. KHỞI CHẠY ỨNG DỤNG KHI TẢI TRANG
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            renderCategories();
-            renderVouchers();
-            renderProducts();
-            renderTimeSlots();
-            updateCountdown();
-            setInterval(updateCountdown, 1000);
-            lucide.createIcons();
+    // Bộ lọc & Tìm kiếm
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = "filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200";
         });
-    </script>
+        btn.className = "filter-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white";
+        currentCategory = btn.dataset.cat;
+        renderDeals();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderDeals();
+    });
+
+    // Đồng hồ đếm ngược mốc săn sale (0h, 9h, 12h, 18h, 21h)
+    function updateCountdown() {
+      const now = new Date();
+      const hours = [0, 9, 12, 18, 21, 24];
+      const nextHour = hours.find(h => h > now.getHours()) || 24;
+      const target = new Date(now);
+      target.setHours(nextHour, 0, 0, 0);
+      const diff = Math.max(0, Math.floor((target - now) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const s = String(diff % 60).padStart(2, "0");
+      document.getElementById("countdown-timer").textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Khởi chạy
+    loadGoogleSheetData();
+  </script>
 </body>
 </html>
