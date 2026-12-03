@@ -356,5 +356,26 @@
     // Khởi chạy
     loadGoogleSheetData();
   </script>
+  <!-- Video giới thiệu nổi góc trái -->
+  <div id="intro" class="fixed left-3 bottom-3 w-32 sm:w-44" style="z-index:45">
+    <video id="intro-video" src="intro.mp4" autoplay muted loop playsinline preload="auto"
+      onerror="this.parentNode.remove()" class="block w-full rounded-xl shadow-2xl border-2 border-white" style="aspect-ratio:9/16;background:#160c34"></video>
+    <button type="button" aria-label="Đóng video" onclick="document.getElementById('intro').remove()"
+      class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-bold shadow">✕</button>
+    <button type="button" aria-label="Bật hoặc tắt tiếng" onclick="toggleIntroSound(this)"
+      class="absolute bottom-1.5 left-1.5 px-2 py-1 rounded-full bg-black/70 text-white text-[11px] font-bold">🔇 Bật tiếng</button>
+  </div>
+  <script>
+    document.getElementById("intro-video")?.play().catch(() => {});
+
+    function toggleIntroSound(btn) {
+      const v = document.getElementById("intro-video");
+      v.muted = !v.muted;
+      if (!v.muted) v.currentTime = 0;
+      v.play();
+      btn.textContent = v.muted ? "🔇 Bật tiếng" : "🔊 Tắt tiếng";
+    }
+  </script>
+
 </body>
 </html>
